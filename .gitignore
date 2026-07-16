@@ -1,0 +1,57 @@
+# ============================================================
+# 企业级多Agent智能深度调研系统 - .gitignore
+# ============================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.Python
+venv/
+.venv/
+env/
+.env
+*.whl
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# 数据文件（本地运行产生的数据不应提交）
+data/
+logs/
+
+# 环境配置（包含密钥，仅提交 .env.template）
+.env
+.env.local
+.env.production
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Docker
+.docker/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# 测试覆盖率
+htmlcov/
+.coverage
+.coverage.*
+.pytest_cache/
+
+# Mypy
+.mypy_cache/

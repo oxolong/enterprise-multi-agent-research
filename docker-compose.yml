@@ -1,0 +1,69 @@
+# ============================================================
+# 企业级多Agent智能深度调研系统 - Docker Compose
+# Enterprise Multi-Agent Intelligent Deep Research System
+# ============================================================
+version: '3.8'
+
+services:
+  # ==================== 后端服务 ====================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: research-backend
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      # 挂载数据目录 (SQLite + Milvus + 上传文件 + 报告)
+      - ./data:/app/data
+      # 挂载 .env 配置
+      - ./.env:/app/.env:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - research-network
+    # 资源限制 (防止OOM)
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+          cpus: '2'
+        reservations:
+          memory: 1G
+          cpus: '1'
+
+  # ==================== 前端服务 ====================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: research-frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - research-network
+    # Nginx 反向代理到后端
+    environment:
+      - BACKEND_URL=http://backend:8000
+
+networks:
+  research-network:
+    driver: bridge
+    name: research-network
+
+volumes:
+  # 可选：使用命名卷持久化数据
+  research_data:
+    driver: local
